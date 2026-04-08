@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Classic Intranet — Bug Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f12;
+  --surface: #141720;
+  --surface2: #1c2030;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --accent: #4f8ef7;
+  --open: #f87171;
+  --open-bg: rgba(248,113,113,0.1);
+  --reopen: #fb923c;
+  --reopen-bg: rgba(251,146,60,0.1);
+  --fixed: #4ade80;
+  --fixed-bg: rgba(74,222,128,0.1);
+  --dup: #94a3b8;
+  --dup-bg: rgba(148,163,184,0.1);
+  --be: #60a5fa;
+  --be-bg: rgba(96,165,250,0.1);
+  --fe: #c084fc;
+  --fe-bg: rgba(192,132,252,0.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+.container{max-width:1100px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+
+header{padding:40px 0 32px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.project-tag{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.2);padding:4px 10px;border-radius:4px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;}
+.project-tag::before{content:'●';font-size:8px;}
+h1{font-family:'Syne',sans-serif;font-size:clamp(24px,5vw,40px);font-weight:700;color:#fff;letter-spacing:-0.02em;line-height:1.1;}
+h1 span{color:var(--accent);}
+.header-meta{font-size:11px;color:var(--muted);margin-top:10px;font-family:'DM Mono',monospace;display:flex;gap:16px;flex-wrap:wrap;}
+.header-meta span::before{content:'/ ';opacity:0.4;}
+.generated-badge{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.generated-badge .ai-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.generated-badge .date{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--text);}
+
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px;}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.metric:hover{border-color:var(--border2);}
+.metric::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:10px 10px 0 0;}
+.metric.total::after{background:var(--accent);}
+.metric.m-open::after{background:var(--open);}
+.metric.m-reopen::after{background:var(--reopen);}
+.metric.m-fixed::after{background:var(--fixed);}
+.metric-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;}
+.metric-val{font-family:'Syne',sans-serif;font-size:clamp(26px,4vw,34px);font-weight:700;line-height:1;}
+.metric.total .metric-val{color:#fff;}
+.metric.m-open .metric-val{color:var(--open);}
+.metric.m-reopen .metric-val{color:var(--reopen);}
+.metric.m-fixed .metric-val{color:var(--fixed);}
+.metric-sub{font-size:10px;color:var(--muted);margin-top:6px;}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.filter-label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;}
+.filter-btn{font-family:'DM Mono',monospace;font-size:10px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;letter-spacing:0.04em;transition:all 0.15s;text-transform:uppercase;white-space:nowrap;}
+.filter-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.25);}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.desktop-table{display:block;}
+table{width:100%;border-collapse:collapse;table-layout:fixed;}
+col.c-id{width:42px;}col.c-date{width:88px;}col.c-desc{width:auto;}
+col.c-env{width:68px;}col.c-status{width:104px;}col.c-src{width:78px;}col.c-remark{width:130px;}
+thead tr{background:var(--surface2);border-bottom:1px solid var(--border);}
+thead th{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:11px 12px;text-align:left;}
+tbody tr.data-row{border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;animation:fadeIn 0.25s ease both;}
+tbody tr.data-row:hover{background:var(--surface2);}
+tbody td{padding:11px 12px;vertical-align:middle;color:var(--text);font-size:12.5px;}
+.id-cell{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.date-cell{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;}
+.desc-cell{font-size:12px;line-height:1.5;}
+.desc-cell .chevron{display:inline-block;font-size:9px;color:var(--muted);margin-left:6px;transition:transform 0.2s;vertical-align:middle;}
+.desc-cell .chevron.open{transform:rotate(180deg);}
+.env-cell{font-size:10px;font-family:'DM Mono',monospace;}
+.env-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:middle;}
+.env-dot.on{background:var(--fixed);}
+.env-dot.off{background:var(--muted);opacity:0.4;}
+
+.badge{display:inline-flex;align-items:center;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;padding:3px 7px;border-radius:4px;white-space:nowrap;}
+.badge-open{background:var(--open-bg);color:var(--open);border:1px solid rgba(248,113,113,0.2);}
+.badge-reopen{background:var(--reopen-bg);color:var(--reopen);border:1px solid rgba(251,146,60,0.2);}
+.badge-fixed{background:var(--fixed-bg);color:var(--fixed);border:1px solid rgba(74,222,128,0.2);}
+.badge-dup{background:var(--dup-bg);color:var(--dup);border:1px solid rgba(148,163,184,0.2);}
+.badge-reports{background:rgba(251,146,60,0.08);color:var(--reopen);border:1px solid rgba(251,146,60,0.2);}
+.badge-be{background:var(--be-bg);color:var(--be);border:1px solid rgba(96,165,250,0.2);}
+.badge-fe{background:var(--fe-bg);color:var(--fe);border:1px solid rgba(192,132,252,0.2);}
+.remark-cell{font-size:11px;color:var(--muted);line-height:1.4;}
+
+tr.expand-row{display:none;}
+tr.expand-row td{padding:0;border-bottom:1px solid var(--border);background:#10131a;}
+.expand-inner{padding:14px 18px;}
+.expand-section-title{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.expand-section-title .title-left{display:flex;align-items:center;gap:6px;}
+.expand-section-title .title-left::before{content:'▸';}
+.copy-btn{font-family:'DM Mono',monospace;font-size:10px;padding:3px 10px;border-radius:4px;border:1px solid rgba(96,165,250,0.25);background:rgba(96,165,250,0.08);color:var(--be);cursor:pointer;transition:all 0.15s;letter-spacing:0.04em;display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.copy-btn:hover{background:rgba(96,165,250,0.18);border-color:rgba(96,165,250,0.4);}
+.copy-btn.copied{background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.3);color:var(--fixed);}
+pre.curl-block{font-family:'DM Mono',monospace;font-size:11px;color:#a5f3fc;background:#070a0f;border:1px solid rgba(96,165,250,0.15);border-radius:8px;padding:12px 14px;white-space:pre-wrap;word-break:break-all;line-height:1.7;max-height:220px;overflow-y:auto;}
+pre.curl-block::-webkit-scrollbar{width:4px;}
+pre.curl-block::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px;}
+.remark-box{margin-top:10px;display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted);background:var(--surface2);border-radius:6px;padding:8px 12px;border-left:2px solid var(--border2);}
+.remark-box strong{color:var(--text);font-weight:500;white-space:nowrap;}
+
+.mobile-cards{display:none;padding:10px;}
+.bug-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;animation:fadeIn 0.25s ease both;}
+.card-header{padding:14px;cursor:pointer;}
+.card-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.card-id{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+.card-badges{display:flex;gap:5px;flex-wrap:wrap;flex:1;}
+.card-chevron{font-size:9px;color:var(--muted);transition:transform 0.2s;flex-shrink:0;}
+.card-chevron.open{transform:rotate(180deg);}
+.card-desc{font-size:13px;line-height:1.5;color:var(--text);margin-bottom:8px;}
+.card-footer-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-env{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.card-date{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);}
+.card-expand{display:none;border-top:1px solid var(--border);padding:14px;background:#10131a;}
+.card-remark{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;}
+
+.empty{text-align:center;padding:40px;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;}
+
+footer{margin-top:40px;padding:20px 0 32px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.footer-left{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;}
+.footer-right{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+@media(max-width:720px){
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .desktop-table{display:none;}
+  .mobile-cards{display:block;}
+  .generated-badge{display:none;}
+  .footer-right{display:none;}
+  header{padding:24px 0 20px;}
+  .table-wrap{border-radius:10px;}
+}
+@media(max-width:420px){
+  .container{padding:0 14px;}
+  .metrics{gap:8px;}
+  .metric{padding:12px 14px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="project-tag">Classic Intranet</div>
+        <h1>Bug <span>Report</span></h1>
+        <div class="header-meta">
+          <span>QA Testing Cycle</span>
+          <span>31 Mar – 07 Apr 2026</span>
+          <span>19 Issues Logged</span>
+        </div>
+      </div>
+      <div class="generated-badge">
+        <div class="ai-label">Generated</div>
+        <div class="date">07 Apr 2026</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="metrics">
+    <div class="metric total">
+      <div class="metric-label">Total Bugs</div>
+      <div class="metric-val">19</div>
+      <div class="metric-sub">all modules</div>
+    </div>
+    <div class="metric m-open">
+      <div class="metric-label">Open</div>
+      <div class="metric-val" id="m-open-val">—</div>
+      <div class="metric-sub">needs action</div>
+    </div>
+    <div class="metric m-reopen">
+      <div class="metric-label">Reopened</div>
+      <div class="metric-val" id="m-reopen-val">—</div>
+      <div class="metric-sub">regression</div>
+    </div>
+    <div class="metric m-fixed">
+      <div class="metric-label">Fixed</div>
+      <div class="metric-val" id="m-fixed-val">—</div>
+      <div class="metric-sub">on staging</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" data-f="all">All</button>
+    <button class="filter-btn" data-f="open">Open</button>
+    <button class="filter-btn" data-f="reopen">Reopened</button>
+    <button class="filter-btn" data-f="fixed">Fixed</button>
+    <button class="filter-btn" data-f="dup">Duplicate</button>
+    <button class="filter-btn" data-f="be">Backend</button>
+    <button class="filter-btn" data-f="fe">Frontend</button>
+  </div>
+
+  <div class="table-wrap">
+    <div class="desktop-table">
+      <table>
+        <colgroup>
+          <col class="c-id"/><col class="c-date"/><col class="c-desc"/>
+          <col class="c-env"/><col class="c-status"/><col class="c-src"/><col class="c-remark"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Description</th>
+            <th>Env</th><th>Status</th><th>Source</th><th>Dev Remark</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="mobile-cards" id="mobile-cards"></div>
+  </div>
+
+  <footer>
+    <div class="footer-left">classic_intranet / bug-report-07-04-2026.html</div>
+    <div class="footer-right">tap any row to expand full cURL &amp; details</div>
+  </footer>
+</div>
+
+<script>
+const bugs = [
+  {
+    id: 1, date: "31-03-2026",
+    desc: "Dashboard › User Management — switching to Roles page: roles tab not highlighted",
+    staging: true, live: true, status: "open", src: "fe", remark: "Frontend issue",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/roles' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/user_management' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 2, date: "31-03-2026",
+    desc: "User Management — Send Reset Password Link button throws error on click",
+    staging: true, live: false, status: "fixed", src: "be", remark: "Fixed and live on staging",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/password/email' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Content-Type: application/json' \\
+ -H 'Origin: http://104.237.3.13' \\
+ -H 'Referer: http://104.237.3.13/user_management' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --data-raw '{"email":"aryantales@gmail.com"}' \\
+ --insecure`
+  },
+  {
+    id: 3, date: "31-03-2026",
+    desc: "Quotation Direct Download export throws 403 Invalid Signature",
+    staging: true, live: false, status: "fixed", src: "be", remark: "Fixed and live on staging",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/quotations/download-pdf/11194' \\
+ -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7' \\
+ -H 'Accept-Language: en-US,en;q=0.9' \\
+ -H 'Cache-Control: max-age=0' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Upgrade-Insecure-Requests: 1' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 4, date: "31-03-2026",
+    desc: "Quote Summary page shows 'No data found' despite products being added to the quote",
+    staging: true, live: false, status: "fixed", src: "be", remark: "Fixed and live on staging",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/quotation/products' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1734|trNmJFhwzsIgDHFQgP7o4xqxI92D9QHvYc30MLk65ef1faf4' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Content-Type: application/json' \\
+ -H 'Origin: http://104.237.3.13' \\
+ -H 'Referer: http://104.237.3.13/quotation/products?quotation_id=9759' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --data-raw '{"quotation_id":"9759","page":1,"limit":10,"filter":""}' \\
+ --insecure`
+  },
+  {
+    id: 5, date: "01-04-2026",
+    desc: "Dashboard — Confirmed Orders count incorrect: shows 281, actual is 292",
+    staging: true, live: true, status: "reopen", src: "be", remark: "Fixed on staging, persists on live",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 6, date: "01-04-2026",
+    desc: "Dashboard — Outstanding Items count incorrect: shows 8480, actual is 8397",
+    staging: true, live: true, status: "reopen", src: "be", remark: "Fixed on staging, persists on live",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 7, date: "01-04-2026",
+    desc: "Dashboard — Quotes By Customer count static: dashboard card doesn't match actual data",
+    staging: true, live: true, status: "reopen", src: "be", remark: "Fixed on staging, persists on live",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 8, date: "01-04-2026",
+    desc: "Dashboard — Export Status count incorrect: shows 281, actual is 292",
+    staging: true, live: true, status: "reports", src: "be", remark: "Working as expected (per dev)",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 9, date: "01-04-2026",
+    desc: "Dashboard › Products — export throws 'Something went wrong while exporting'",
+    staging: true, live: true, status: "reopen", src: "be", remark: "Fixed on staging, persists on live",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/products/export_excel' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1733|jVRv9dUwq4zdB2ZPg7z64mfWBk3mEyEpYx7XziMpea56167c' \\
+ -H 'Connection: keep-alive' \\
+ -H 'If-Modified-Since: Thu, 02 Apr 2026 07:04:20 GMT' \\
+ -H 'Referer: http://104.237.3.13/products' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 10, date: "02-04-2026",
+    desc: "Quotation › Client Details — Address textarea resize broken; Address2 overlaps textarea border",
+    staging: true, live: true, status: "reopen", src: "fe", remark: "Frontend UI issue",
+    curl: null
+  },
+  {
+    id: 11, date: "02-04-2026",
+    desc: "Dashboard Export Status count incorrect — duplicate of Bug #8",
+    staging: true, live: false, status: "dup", src: "be", remark: "Duplicate of Bug #8",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1734|trNmJFhwzsIgDHFQgP7o4xqxI92D9QHvYc30MLk65ef1faf4' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13//' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 12, date: "02-04-2026",
+    desc: "Quotation › Settings tab — no Save/Submit button after filling Document, Address, Created By",
+    staging: true, live: true, status: "reopen", src: "fe", remark: "",
+    curl: null
+  },
+  {
+    id: 13, date: "03-04-2026",
+    desc: "Quotation › All Products section shows 'Data not found' instead of product listing",
+    staging: true, live: false, status: "reopen", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/products/frequently_used_product_list' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1746|FWXIZooqeiz0Lc7vmLjawFqrSv5dltKRRS9uehoQ9b9a8108' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Content-Type: application/json' \\
+ -H 'Origin: http://104.237.3.13' \\
+ -H 'Referer: http://104.237.3.13/quotation_details?quotation_id=9762&quotationNo=DBRQUO-32709&version_id=11196&version=1' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --data-raw '{"page":1,"limit":10,"filter":null}' \\
+ --insecure`
+  },
+  {
+    id: 14, date: "06-04-2026",
+    desc: "Quotation — switching Favourites → All Products still shows favourite list in All Products tab",
+    staging: true, live: false, status: "reopen", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/products/frequently_used_product_list' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1746|FWXIZooqeiz0Lc7vmLjawFqrSv5dltKRRS9uehoQ9b9a8108' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Content-Type: application/json' \\
+ -H 'Origin: http://104.237.3.13' \\
+ -H 'Referer: http://104.237.3.13/quotation_details?quotation_id=9762&quotationNo=DBRQUO-32709&version_id=11196&version=1' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --data-raw '{"page":1,"limit":10,"filter":null}' \\
+ --insecure`
+  },
+  {
+    id: 15, date: "06-04-2026",
+    desc: "Quotation — searching favourite products in search bar not working",
+    staging: true, live: false, status: "reopen", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/products/frequently_used_product_list' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1746|FWXIZooqeiz0Lc7vmLjawFqrSv5dltKRRS9uehoQ9b9a8108' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Content-Type: application/json' \\
+ -H 'Origin: http://104.237.3.13' \\
+ -H 'Referer: http://104.237.3.13/quotation_details?quotation_id=9762&quotationNo=DBRQUO-32709&version_id=11196&version=1' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --data-raw '{"page":1,"limit":10,"filter":"Geb"}' \\
+ --insecure`
+  },
+  {
+    id: 16, date: "07-04-2026",
+    desc: "Dashboard — Quotes count mismatch: dashboard shows 8761, actual data is 8977",
+    staging: true, live: true, status: "open", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1751|afthCnRpSFbm8PNOHs7qWuF4kmHLa1aMyaAmxBFc6e755788' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 17, date: "07-04-2026",
+    desc: "Dashboard — Quotes Summary mismatch: dashboard shows 8761, actual data is 8679",
+    staging: true, live: true, status: "open", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1751|afthCnRpSFbm8PNOHs7qWuF4kmHLa1aMyaAmxBFc6e755788' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 18, date: "07-04-2026",
+    desc: "Dashboard — Audit Trail count massively wrong: shows 9,403,449 but actual is 10,000",
+    staging: true, live: false, status: "open", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/get-dashboard-data' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1751|afthCnRpSFbm8PNOHs7qWuF4kmHLa1aMyaAmxBFc6e755788' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Referer: http://104.237.3.13/' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --insecure`
+  },
+  {
+    id: 19, date: "07-04-2026",
+    desc: "Dashboard › Quotation Audit Trail — filter by salesman + date range returns 500 Server Error",
+    staging: true, live: true, status: "open", src: "be", remark: "",
+    curl: `curl 'http://104.237.3.13/classic_intranet_backend/public/api/quotation-logs' \\
+ -H 'Accept: application/json, text/plain, */*' \\
+ -H 'Accept-Language: en-GB,en-US;q=0.9,en;q=0.8' \\
+ -H 'Authorization: Bearer 1751|afthCnRpSFbm8PNOHs7qWuF4kmHLa1aMyaAmxBFc6e755788' \\
+ -H 'Connection: keep-alive' \\
+ -H 'Content-Type: application/json' \\
+ -H 'Origin: http://104.237.3.13' \\
+ -H 'Referer: http://104.237.3.13/quotation_audit_trail' \\
+ -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36' \\
+ --data-raw '{"page":1,"filter":"","salesman_id":"54","from_date":"2026-03-01","to_date":"2026-04-07","limit":10}' \\
+ --insecure`
+  }
+];
+
+const statusMap = {
+  open:    { label: 'Open',      cls: 'badge-open'    },
+  fixed:   { label: 'Fixed',     cls: 'badge-fixed'   },
+  reopen:  { label: 'Reopened',  cls: 'badge-reopen'  },
+  dup:     { label: 'Duplicate', cls: 'badge-dup'     },
+  reports: { label: 'Reported',  cls: 'badge-reports' },
+};
+const srcMap = {
+  be: { label: 'Backend',  cls: 'badge-be' },
+  fe: { label: 'Frontend', cls: 'badge-fe' },
+};
+const filters = {
+  all:    () => true,
+  open:   b => b.status === 'open',
+  reopen: b => b.status === 'reopen',
+  fixed:  b => b.status === 'fixed',
+  dup:    b => b.status === 'dup',
+  be:     b => b.src === 'be',
+  fe:     b => b.src === 'fe',
+};
+const expandState = {};
+
+document.getElementById('m-open-val').textContent   = bugs.filter(b => b.status === 'open').length;
+document.getElementById('m-reopen-val').textContent = bugs.filter(b => b.status === 'reopen').length;
+document.getElementById('m-fixed-val').textContent  = bugs.filter(b => b.status === 'fixed').length;
+
+const copyIcon  = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M4 11H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1"/></svg>`;
+const checkIcon = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>`;
+
+function envHtml(b) {
+  return `<span class="env-dot ${b.staging ? 'on' : 'off'}"></span>S&nbsp;<span class="env-dot ${b.live ? 'on' : 'off'}"></span>L`;
+}
+
+function expandContent(b) {
+  if (!b.curl) {
+    const rem = b.remark ? `<div class="remark-box"><strong>Dev remark:&nbsp;</strong>${b.remark}</div>` : '';
+    return `<p style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;">No API call — frontend-only issue</p>${rem}`;
+  }
+  const rem = b.remark ? `<div class="remark-box"><strong>Dev remark:&nbsp;</strong>${b.remark}</div>` : '';
+  return `
+    <div class="expand-section-title">
+      <span class="title-left">API Endpoint (cURL)</span>
+      <button class="copy-btn" id="copybtn${b.id}" onclick="copyCurl(${b.id})">${copyIcon} Copy</button>
+    </div>
+    <pre class="curl-block" id="curlpre${b.id}">${b.curl}</pre>
+    ${rem}`;
+}
+
+function copyCurl(id) {
+  const pre = document.getElementById('curlpre' + id);
+  const btn = document.getElementById('copybtn' + id);
+  if (!pre || !btn) return;
+  const text = pre.textContent;
+
+  function onSuccess() {
+    btn.classList.add('copied');
+    btn.innerHTML = checkIcon + ' Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = copyIcon + ' Copy';
+    }, 2000);
+  }
+
+  function fallbackCopy() {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); onSuccess(); }
+    catch(e) { alert('Could not copy automatically. Please select and copy the text manually.'); }
+    document.body.removeChild(ta);
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+function renderDesktop(list) {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty">No bugs match this filter.</div></td></tr>`;
+    return;
+  }
+  list.forEach((b, i) => {
+    const st = statusMap[b.status] || statusMap.open;
+    const sr = srcMap[b.src] || srcMap.be;
+    const isOpen = expandState['d' + b.id];
+    const tr = document.createElement('tr');
+    tr.className = 'data-row';
+    tr.style.animationDelay = (i * 18) + 'ms';
+    tr.innerHTML = `
+      <td class="id-cell">${String(b.id).padStart(2, '0')}</td>
+      <td class="date-cell">${b.date}</td>
+      <td class="desc-cell">${b.desc}<span class="chevron${isOpen ? ' open' : ''}" id="dch${b.id}">▼</span></td>
+      <td class="env-cell">${envHtml(b)}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td><span class="badge ${sr.cls}">${sr.label}</span></td>
+      <td class="remark-cell">${b.remark || '—'}</td>`;
+    const exp = document.createElement('tr');
+    exp.className = 'expand-row';
+    exp.id = 'dexp' + b.id;
+    exp.style.display = isOpen ? 'table-row' : 'none';
+    exp.innerHTML = `<td colspan="7"><div class="expand-inner">${expandContent(b)}</div></td>`;
+    tr.addEventListener('click', () => {
+      const row = document.getElementById('dexp' + b.id);
+      const ch  = document.getElementById('dch'  + b.id);
+      const o   = row.style.display === 'table-row';
+      row.style.display = o ? 'none' : 'table-row';
+      ch.classList.toggle('open', !o);
+      expandState['d' + b.id] = !o;
+    });
+    tbody.appendChild(tr);
+    tbody.appendChild(exp);
+  });
+}
+
+function renderMobile(list) {
+  const wrap = document.getElementById('mobile-cards');
+  wrap.innerHTML = '';
+  if (!list.length) { wrap.innerHTML = `<div class="empty">No bugs match this filter.</div>`; return; }
+  list.forEach((b, i) => {
+    const st = statusMap[b.status] || statusMap.open;
+    const sr = srcMap[b.src] || srcMap.be;
+    const isOpen = expandState['m' + b.id];
+    const card = document.createElement('div');
+    card.className = 'bug-card';
+    card.style.animationDelay = (i * 18) + 'ms';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-top-row">
+          <span class="card-id">#${String(b.id).padStart(2,'0')}</span>
+          <div class="card-badges"><span class="badge ${st.cls}">${st.label}</span><span class="badge ${sr.cls}">${sr.label}</span></div>
+          <span class="card-chevron${isOpen ? ' open' : ''}" id="mch${b.id}">▼</span>
+        </div>
+        <div class="card-desc">${b.desc}</div>
+        <div class="card-footer-row">
+          <span class="card-env">${envHtml(b)}&nbsp;Staging / Live</span>
+          <span class="card-date">${b.date}</span>
+        </div>
+      </div>
+      <div class="card-expand" id="mexp${b.id}" style="display:${isOpen ? 'block' : 'none'}">
+        ${b.remark ? `<div class="card-remark"><strong style="color:var(--text)">Dev remark:</strong> ${b.remark}</div>` : ''}
+        ${expandContent(b)}
+      </div>`;
+    card.querySelector('.card-header').addEventListener('click', () => {
+      const exp = document.getElementById('mexp' + b.id);
+      const ch  = document.getElementById('mch'  + b.id);
+      const o   = exp.style.display === 'block';
+      exp.style.display = o ? 'none' : 'block';
+      ch.classList.toggle('open', !o);
+      expandState['m' + b.id] = !o;
+    });
+    wrap.appendChild(card);
+  });
+}
+
+function render() {
+  const list = bugs.filter(filters[activeFilter]);
+  renderDesktop(list);
+  renderMobile(list);
+}
+
+let activeFilter = 'all';
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.f;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
